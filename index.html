@@ -1,18 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#1e293b" />
     <meta name="description" content="Interactive API documentation built with Swagger UI." />
-    <link rel="icon" href="logo.png" type="image/x-icon" />
+    <link rel="icon" href="/logo.png" type="image/x-icon" />
     
     <!-- Set dynamic title -->
     <title>Loading...</title>
-    <script src="config.js"></script>
+    <script src="/config.js"></script>
     <script>
-      const name = window.apiConfig?.title || "API Documentation | Swagger UI" ;
+      const name = window.apiConfig?.title || "API Documentation | Swagger UI";
       document.title = `${name}`;
     </script>
     <style>
@@ -26,5 +25,7 @@
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
+    <script type="module" src="/src/index.jsx"></script>
   </body>
 </html>
+
