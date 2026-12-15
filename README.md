@@ -1,13 +1,15 @@
 # Styled Swagger UI
 
-A custom-styled Swagger UI built with [Create React App](https://create-react-app.dev/), integrating [`swagger-ui-react`](https://www.npmjs.com/package/swagger-ui-react).
+A custom-styled, themeable Swagger UI portal built with [Vite](https://vite.dev/) and React, integrating [`swagger-ui-react`](https://www.npmjs.com/package/swagger-ui-react).
 
 ## 🚀 Features
 
-- React-based UI
-- Integrated Swagger UI for API docs
-- Dockerized for easy deployment
-- Production-ready build using `nginx`
+- Modern React + Vite UI with CSS-variable theming
+- Light and dark mode toggle (persisted in `localStorage`)
+- Multi-spec switcher with shareable `?spec=` URL query parameter
+- Built-in endpoint search/filtering and persistent authorization
+- Per-spec overview cards (`version`, `description`, `notes`, `docsUrl`) and optional `showInfo` toggle in `public/config.js`
+- Hardened non-root Docker image using `nginx-unprivileged` on port `8080`
 
 ---
 
@@ -77,7 +79,7 @@ make start-container
 make stop-container
 ```
 
-The app will be served at [http://localhost](http://localhost) via nginx.
+The app will be served on container port `8080` (e.g., `docker run -p 8080:8080 styled-swagger-ui:latest`).
 
 ---
 
