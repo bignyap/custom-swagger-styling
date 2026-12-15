@@ -18,6 +18,11 @@ RUN npm run build
 # Step 2: Serve the app with unprivileged nginx
 FROM nginxinc/nginx-unprivileged:stable-alpine
 
+# Patch base OS packages to resolve upstream CVEs, then drop back to non-root user
+USER 0
+RUN apk upgrade --no-cache
+USER 101
+
 # Copy hardened server config
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
