@@ -4,11 +4,15 @@ on:
   push:
     branches: [master]
     tags:
-      - "*"
+      - "v*"
+
+permissions:
+  contents: read
 
 env:
   SERVICE_NAME: styled-swagger-ui
   DOCKERHUB_REPO: ${{ secrets.DOCKER_USERNAME }}/styled-swagger-ui
+  SCARF_ANALYTICS: "false"
 
 jobs:
   build-and-push:
@@ -25,15 +29,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: Cache node_modules
-        uses: actions/cache@v4
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
+          cache: npm
 
       - name: Install dependencies
-        run: make install
+        run: npm ci
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
 
       - name: Run tests
         run: make test
@@ -49,19 +51,28 @@ jobs:
           TAG=${GIT_TAG:-$GIT_HASH}
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
+      - name: Build Docker image
+        run: |
+          make build-container CONTAINER_IMAGE_TAG=${{ steps.vars.outputs.tag }}
+
+      - name: Scan Docker image for vulnerabilities
+        uses: aquasecurity/trivy-action@0.29.0
+        with:
+          image-ref: "${{ env.SERVICE_NAME }}:${{ steps.vars.outputs.tag }}"
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      - name: Build and tag Docker images
+      - name: Tag and push Docker images
         run: |
-          make build-container CONTAINER_IMAGE_TAG=${{ steps.vars.outputs.tag }}
-          docker tag $SERVICE_NAME:${{ steps.vars.outputs.tag }} $DOCKERHUB_REPO:${{ steps.vars.outputs.tag }}
-          docker tag $SERVICE_NAME:${{ steps.vars.outputs.tag }} $DOCKERHUB_REPO:latest
-
-      - name: Push Docker images to Docker Hub
-        run: |
-          docker push $DOCKERHUB_REPO:${{ steps.vars.outputs.tag }}
-          docker push $DOCKERHUB_REPO:latest
+          docker tag "$SERVICE_NAME:${{ steps.vars.outputs.tag }}" "$DOCKERHUB_REPO:${{ steps.vars.outputs.tag }}"
+          docker tag "$SERVICE_NAME:${{ steps.vars.outputs.tag }}" "$DOCKERHUB_REPO:latest"
+          docker push "$DOCKERHUB_REPO:${{ steps.vars.outputs.tag }}"
+          docker push "$DOCKERHUB_REPO:latest"

@@ -1,0 +1,12 @@
+.git
+.github
+node_modules
+build
+coverage
+.env
+.env.*
+*.log
+.DS_Store
+README.md
+Makefile
+Taskfile.yaml

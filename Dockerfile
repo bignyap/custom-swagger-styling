@@ -1,31 +1,34 @@
 # Step 1: Build the React app
-FROM node:alpine3.20 AS build
+FROM node:22-alpine3.20 AS build
 
 WORKDIR /app
 
-# Copy package.json and lock file
-COPY package*.json ./
+ENV SCARF_ANALYTICS=false
 
-# Install dependencies
-RUN npm install
+# Copy package manifests and install strictly from lockfile
+COPY package.json package-lock.json ./
+RUN npm ci
 
-# Copy the rest of the application code
+# Copy application source (filtered by .dockerignore)
 COPY . .
 
 # Build the app for production
 RUN npm run build
 
-# Step 2: Serve the app with nginx
-FROM nginx:stable-alpine
+# Step 2: Serve the app with unprivileged nginx
+FROM nginxinc/nginx-unprivileged:stable-alpine
+
+# Copy hardened server config
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Copy the built files to nginx's html folder
 COPY --from=build /app/build /usr/share/nginx/html
 
-# Optional: Replace default nginx config with a custom one
-# COPY nginx.conf /etc/nginx/nginx.conf
+# Expose unprivileged port
+EXPOSE 8080
 
-# Expose port 80
-EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:8080/ >/dev/null || exit 1
 
 # Start nginx
 CMD ["nginx", "-g", "daemon off;"]

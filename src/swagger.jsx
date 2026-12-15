@@ -23,11 +23,6 @@ const SwaggerUIComponent = ({ url, headerTitle }) => {
 
   return (
     <div>
-      <style>{`
-        .swagger-ui .info {
-          display: none !important;
-        }
-      `}</style>
       <SwaggerUI
         url={url}
         plugins={[AugmentingLayoutPlugin]}

@@ -26,7 +26,8 @@
   opacity: 0.9;
 }
 
-/* Hide description and models section */
+/* Hide info, description, and models section */
+.swagger-ui .info,
 .swagger-ui .info > .description,
 .swagger-ui .models {
   display: none !important;
