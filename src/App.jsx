@@ -100,6 +100,7 @@ function App() {
 
   const docEntries = Object.entries(availableDocs);
   const headerTitle = window.apiConfig?.swaggerHeader || 'API Documentation';
+  const logoSrc = window.apiConfig?.logo || '/favicon.svg';
   const activeSpec = selectedKey ? availableDocs[selectedKey] : null;
   const showSpecInfo = Boolean(
     activeSpec?.showInfo ?? window.apiConfig?.showInfo ?? false
@@ -110,7 +111,7 @@ function App() {
       <header className="app-header">
         <div className="app-header-inner">
           <div className="app-brand">
-            <img src="/logo.png" alt="" className="app-logo" />
+            <img src={logoSrc} alt="" className="app-logo" />
             <h1 className="app-title">{headerTitle}</h1>
           </div>
 
