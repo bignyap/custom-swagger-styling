@@ -112,7 +112,12 @@ jobs:
             --delete \
             --exclude "docs/spec/*" \
             --exclude "config.js" \
+            --exclude "index.html" \
             --cache-control "public, max-age=86400"
+
+          aws s3 cp build/index.html "s3://${{ secrets.DOCS_S3_BUCKET }}/index.html" \
+            --cache-control "no-store, no-cache, must-revalidate, max-age=0" \
+            --content-type "text/html; charset=utf-8"
 
           aws s3 cp build/config.js "s3://${{ secrets.DOCS_S3_BUCKET }}/config.js" \
             --cache-control "public, max-age=300" \
@@ -123,4 +128,4 @@ jobs:
         run: |
           aws cloudfront create-invalidation \
             --distribution-id "${{ vars.DOCS_CLOUDFRONT_ID }}" \
-            --paths "/index.html" "/config.js" "/assets/*"
+            --paths "/" "/index.html" "/config.js" "/favicon.svg" "/assets/*"
